@@ -1,0 +1,23 @@
+name: Build Windows Application
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          if exist requirements.txt pip install -r requirements.txt
+          pip install pyinstaller
+      - name: Build EXE
+        run: pyinstaller --noconfirm --onefile --windowed --name "TikTok_Automation_App" tiktok_runner.py
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TikTok_Automation_App_Windows
+          path: dist/TikTok_Automation_App.exe
