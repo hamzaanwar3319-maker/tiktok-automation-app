@@ -1,13 +1,13 @@
 name: Build Standalone Windows App
 
 on:
-workflow_dispatch:
-push:
+  workflow_dispatch:
+  push:
 branches:
   - main
 
 jobs:
-build:
+  build:
 runs-on: windows-latest
 steps:
   - uses: actions/checkout@v4
