@@ -6,7 +6,13 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from datetime import date, timedelta
 import calendar
-with open("numbers","r") as file:
+import os, sys
+_numbers_path = (
+    os.environ.get("NUMBERS_FILE")
+    or os.environ.get("PHONE_NUMBER")
+    or (sys.argv[1] if len(sys.argv) > 1 else "numbers")
+)
+with open(_numbers_path, "r", encoding="utf-8") as file:
     for line in file:
         phone_number = line.strip()[-10:]
         print(phone_number)
