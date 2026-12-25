@@ -23,7 +23,7 @@ jobs:
         shell: pwsh
         run: pyinstaller --noconfirm --onefile --windowed --name "TikTok_Automation_App" --add-data "automation/tiktok_automation.py;automation" tiktok_runner.py
       - name: Upload EXE artifact
-        uses: actions/upload-artifact@v8
+        uses: actions/upload-artifact@v4
         with:
           name: TikTok_Automation_App_EXE
           path: dist/TikTok_Automation_App.exe
