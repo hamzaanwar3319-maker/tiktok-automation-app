@@ -45,7 +45,10 @@ def run_embedded(script_path: Path, numbers_file: str):
     if spec is None or spec.loader is None:
         raise RuntimeError("Embedded script load nahi ho saka.")
     mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+    mod.NUMBERS_FILE = nf
+        mod.phone_number = nf
+        os.environ['PHONE_NUMBER'] = nf
+        spec.loader.exec_module(mod)
     if hasattr(mod, "run_tiktok") and callable(mod.run_tiktok):
         return mod.run_tiktok(numbers_file)
     if hasattr(mod, "main") and callable(mod.main):
