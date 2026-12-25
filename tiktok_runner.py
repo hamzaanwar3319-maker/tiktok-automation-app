@@ -8,12 +8,16 @@ from pathlib import Path
 
 selected_file = {"path": None}
 
-def resolve_script_path() -> Path | None:
-    base = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
-    for p in (
-        base / "automation" / "tiktok_automation.py",
-        base / "tiktok_automation.py",
-    ):
+def resolve_embedded_script() -> Path | None:
+    candidates = []
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        meipass = Path(sys._MEIPASS)
+        candidates.append(meipass / "automation" / "tiktok_automation.py")
+        candidates.append(meipass / "tiktok_automation.py")
+    base = Path(__file__).resolve().parent
+    candidates.append(base / "automation" / "tiktok_automation.py")
+    candidates.append(base / "tiktok_automation.py")
+    for p in candidates:
         if p.exists() and p.is_file():
             return p
     return None
@@ -35,14 +39,14 @@ def pick_file():
         status_var.set("File ready. Start Automation dabayein.")
         append_log(f"[FILE] {path}")
 
-def run_script_module(script_path: Path, numbers_file: str):
+def run_embedded_script(script_path: Path, numbers_file: str):
     os.environ["NUMBERS_FILE"] = numbers_file
     os.environ["TIKTOK_NUMBERS_FILE"] = numbers_file
     sys.argv = [str(script_path), numbers_file]
 
-    spec = importlib.util.spec_from_file_location("user_tiktok_automation", str(script_path))
+    spec = importlib.util.spec_from_file_location("embedded_tiktok_automation", str(script_path))
     if spec is None or spec.loader is None:
-        raise RuntimeError("Script module load nahi ho saka.")
+        raise RuntimeError("Embedded script load nahi ho saka.")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
 
@@ -58,19 +62,19 @@ def start_automation():
         messagebox.showwarning("File Missing", "Pehle numbers file upload karein.")
         return
 
-    script_path = resolve_script_path()
+    script_path = resolve_embedded_script()
     if not script_path:
-        messagebox.showerror("Script Missing", "automation/tiktok_automation.py nahi mili.")
+        messagebox.showerror("Script Missing", "Embedded automation script nahi mili.")
         return
 
     btn_upload.config(state="disabled")
     btn_start.config(state="disabled")
     status_var.set("Automation chal rahi hai...")
-    append_log(f"[START] {script_path}")
+    append_log(f"[START] {script_path.name}")
 
     def worker():
         try:
-            result = run_script_module(script_path, numbers_file)
+            result = run_embedded_script(script_path, numbers_file)
             msg = f"Completed: {result}"
             root.after(0, lambda: append_log(f"[DONE] {result}"))
         except Exception as exc:
