@@ -1,25 +1,27 @@
 name: Build Standalone Windows App
 on:
-  workflow_dispatch:
-  push:
-    branches: [ main ]
+workflow_dispatch:
+push:
+branches: [ main ]
 
 jobs:
-  build:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Install dependencies
-        run: |
-          if exist requirements.txt pip install -r requirements.txt
-          pip install pyinstaller
-      - name: Build single-file EXE
-        run: pyinstaller --noconfirm --onefile --windowed --name "TikTok_Automation_App" --add-data "automation/tiktok_automation.py;automation" tiktok_runner.py
-      - name: Upload EXE artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: TikTok_Automation_App_EXE
-          path: dist/TikTok_Automation_App.exe
+build:
+runs-on: windows-latest
+steps:
+  - uses: actions/checkout@v4
+  - uses: actions/setup-python@v5
+    with:
+      python-version: "3.11"
+  - name: Install dependencies
+    shell: pwsh
+    run: |
+      if (Test-Path "requirements.txt") { pip install -r requirements.txt }
+      pip install pyinstaller
+  - name: Build single-file EXE
+    shell: pwsh
+    run: pyinstaller --noconfirm --onefile --windowed --name "TikTok_Automation_App" --add-data "automation/tiktok_automation.py;automation" tiktok_runner.py
+  - name: Upload EXE artifact
+    uses: actions/upload-artifact@v4
+    with:
+      name: TikTok_Automation_App_EXE
+      path: dist/TikTok_Automation_App.exe
